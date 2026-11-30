@@ -37,7 +37,23 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+@org.junit.jupiter.api.parallel.ResourceLock("default-time-zone")
 class AcaoServiceTest {
+
+    private java.util.TimeZone fusoOriginal;
+    @org.junit.jupiter.api.BeforeEach
+    void executarEmServidorUtc() {
+        fusoOriginal = java.util.TimeZone.getDefault();
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+    }
+    @org.junit.jupiter.api.AfterEach
+    void restaurarFuso() { java.util.TimeZone.setDefault(fusoOriginal); }
+
+    private void assertHorarioBrasilia(java.time.LocalDateTime valor) {
+        var agora = java.time.LocalDateTime.now(java.time.ZoneId.of("America/Sao_Paulo"));
+        assertThat(valor).isBetween(agora.minusSeconds(30), agora.plusSeconds(30));
+    }
+
 
     private AcaoRepository repository;
     private CorretoraRepository corretoraRepository;
@@ -72,6 +88,7 @@ class AcaoServiceTest {
         assertThat(salva.getCotacaoAtual()).isEqualTo(31.42);
         assertThat(salva.getMoeda()).isEqualTo("BRL");
         assertThat(salva.getDataHoraCotacao()).isNotNull();
+        assertHorarioBrasilia(salva.getDataHoraCotacao());
         verify(brapi).buscarAcao("PETR4");
         verifyNoInteractions(twelveData);
     }
@@ -188,6 +205,7 @@ class AcaoServiceTest {
 
         assertThat(atualizada.getCotacaoAtual()).isEqualTo(35.50);
         assertThat(atualizada.getDataHoraCotacao()).isAfter(anterior);
+        assertHorarioBrasilia(atualizada.getDataHoraCotacao());
         verify(repository).save(acao);
     }
 

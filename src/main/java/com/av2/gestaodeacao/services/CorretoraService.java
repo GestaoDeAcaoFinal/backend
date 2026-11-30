@@ -1,5 +1,7 @@
 package com.av2.gestaodeacao.services;
 
+import com.av2.gestaodeacao.support.HorarioBrasilia;
+
 import com.av2.gestaodeacao.cliente.CnpjCliente;
 import com.av2.gestaodeacao.cliente.ViaCepCliente;
 import com.av2.gestaodeacao.cliente.dto.BrasilApiCnpjResponse;
@@ -17,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -41,7 +42,7 @@ public class CorretoraService {
                     "CNPJ não consta como intermediário ativo na CVM");
         }
         corretora.setValidadaNaCvm(true);
-        corretora.setDataCadastro(LocalDateTime.now());
+        corretora.setDataCadastro(HorarioBrasilia.agora());
         try {
             Corretora corretoraSalva = repository.save(corretora);
             repository.flush();

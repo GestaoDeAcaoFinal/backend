@@ -30,7 +30,23 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+@org.junit.jupiter.api.parallel.ResourceLock("default-time-zone")
 class CorretoraServiceTest {
+
+    private java.util.TimeZone fusoOriginal;
+    @org.junit.jupiter.api.BeforeEach
+    void executarEmServidorUtc() {
+        fusoOriginal = java.util.TimeZone.getDefault();
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+    }
+    @org.junit.jupiter.api.AfterEach
+    void restaurarFuso() { java.util.TimeZone.setDefault(fusoOriginal); }
+
+    private void assertHorarioBrasilia(java.time.LocalDateTime valor) {
+        var agora = java.time.LocalDateTime.now(java.time.ZoneId.of("America/Sao_Paulo"));
+        assertThat(valor).isBetween(agora.minusSeconds(30), agora.plusSeconds(30));
+    }
+
 
     private CorretoraRepository repository;
     private ViaCepCliente viaCepCliente;
@@ -65,6 +81,7 @@ class CorretoraServiceTest {
         assertThat(salva.getCidade()).isEqualTo("São Paulo");
         assertThat(salva.getValidadaNaCvm()).isTrue();
         assertThat(salva.getDataCadastro()).isNotNull();
+        assertHorarioBrasilia(salva.getDataCadastro());
         verify(repository).findByCnpj("12345678000190");
         verify(viaCepCliente).buscarCep("01001000");
         verify(cnpjCliente).buscarCnpj("12345678000190");

@@ -19,6 +19,8 @@ RUN --mount=type=cache,target=/root/.m2 \
 # Etapa 2: imagem final, contendo somente Java e a aplicacao compilada.
 FROM eclipse-temurin:17-jre-jammy AS runtime
 
+ENV TZ=America/Sao_Paulo
+
 ARG UID=10001
 WORKDIR /app
 

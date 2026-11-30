@@ -38,7 +38,23 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+@org.junit.jupiter.api.parallel.ResourceLock("default-time-zone")
 class OperacaoAcaoServiceTest {
+
+    private java.util.TimeZone fusoOriginal;
+    @org.junit.jupiter.api.BeforeEach
+    void executarEmServidorUtc() {
+        fusoOriginal = java.util.TimeZone.getDefault();
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+    }
+    @org.junit.jupiter.api.AfterEach
+    void restaurarFuso() { java.util.TimeZone.setDefault(fusoOriginal); }
+
+    private void assertHorarioBrasilia(java.time.LocalDateTime valor) {
+        var agora = java.time.LocalDateTime.now(java.time.ZoneId.of("America/Sao_Paulo"));
+        assertThat(valor).isBetween(agora.minusSeconds(30), agora.plusSeconds(30));
+    }
+
 
     private AcaoRepository acaoRepository;
     private OperacaoAcaoRepository operacaoRepository;
@@ -248,6 +264,7 @@ class OperacaoAcaoServiceTest {
         assertThat(resultado.getValorTotal()).isEqualTo(102.0);
         assertThat(resultado.getPrecoMedio()).isEqualTo(25.50);
         assertThat(resultado.getDataOperacao()).isNotNull();
+        assertHorarioBrasilia(resultado.getDataOperacao());
         verify(operacaoRepository).save(resultado);
     }
 
@@ -360,6 +377,7 @@ class OperacaoAcaoServiceTest {
         assertThat(resultado.getLucroPrejuizo()).isEqualTo(5.0);
         assertThat(resultado.getValorTotal()).isEqualTo(20.0);
         assertThat(resultado.getDataOperacao()).isNotNull();
+        assertHorarioBrasilia(resultado.getDataOperacao());
     }
 
     @Test

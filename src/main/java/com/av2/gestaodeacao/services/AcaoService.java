@@ -1,6 +1,8 @@
 
 package com.av2.gestaodeacao.services;
 
+import com.av2.gestaodeacao.support.HorarioBrasilia;
+
 import com.av2.gestaodeacao.cliente.AcaoCliente;
 import com.av2.gestaodeacao.cliente.TwelveDataCliente;
 import com.av2.gestaodeacao.cliente.dto.BrapiQuoteResponse;
@@ -74,7 +76,7 @@ public class AcaoService {
         acao.setCotacaoAtual(dados.cotacao().doubleValue());
         acao.setMoeda(dados.moeda());
         acao.setMercado(dados.mercado());
-        acao.setDataHoraCotacao(LocalDateTime.now());
+        acao.setDataHoraCotacao(HorarioBrasilia.agora());
 
         try {
             Acao acaoSalva = repository.save(acao);
@@ -105,7 +107,7 @@ public class AcaoService {
 
         BigDecimal novaCotacao = buscarCotacao(acao);
         validarCotacaoPositiva(novaCotacao, provedorDoMercado(acao.getMercado()));
-        LocalDateTime novoInstante = LocalDateTime.now();
+        LocalDateTime novoInstante = HorarioBrasilia.agora();
 
         acao.setCotacaoAtual(novaCotacao.doubleValue());
         acao.setDataHoraCotacao(novoInstante);

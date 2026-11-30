@@ -1,5 +1,7 @@
 package com.av2.gestaodeacao.services;
 
+import com.av2.gestaodeacao.support.HorarioBrasilia;
+
 import com.av2.gestaodeacao.cliente.TwelveDataCliente;
 import com.av2.gestaodeacao.domains.Acao;
 import com.av2.gestaodeacao.domains.OperacaoAcao;
@@ -21,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -81,7 +82,7 @@ public class OperacaoAcaoService {
         operacao.setQuantidade(quantidade);
         operacao.setPrecoUnitario(precoUnitario);
         operacao.setTipoOperacao(TipoOperacao.COMPRA);
-        operacao.setDataOperacao(LocalDateTime.now());
+        operacao.setDataOperacao(HorarioBrasilia.agora());
 
         List<OperacaoAcao> compras = operacaoRepository.findByAcaoAndTipoOperacaoAndUsuarioId(acao, TipoOperacao.COMPRA, usuario.getId());
         List<OperacaoAcao> vendas = operacaoRepository.findByAcaoAndTipoOperacaoAndUsuarioId(acao, TipoOperacao.VENDA, usuario.getId());
@@ -128,7 +129,7 @@ public class OperacaoAcaoService {
         venda.setPrecoMedio(precoMedio);
         venda.setLucroPrejuizo(lucro);
         venda.setTipoOperacao(TipoOperacao.VENDA);
-        venda.setDataOperacao(LocalDateTime.now());
+        venda.setDataOperacao(HorarioBrasilia.agora());
         venda.setValorTotal(multiplicar(precoVenda, quantidade).doubleValue());
         return operacaoRepository.save(venda);
     }
