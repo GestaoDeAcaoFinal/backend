@@ -32,6 +32,39 @@ import static org.mockito.Mockito.*;
 class UsuarioServiceTest {
 
     @Test
+    void cpfDefinidoNaoPodeSerTrocadoMesmoQuandoONovoEstaLivre() {
+        Usuario alvo = criarUsuario(1L, "ana");
+        alvo.setCpf("52998224725");
+        alvo.setTelefone("17999998888");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(alvo));
+        assertThatThrownBy(() -> usuarioService.update(1L, new UsuarioUpdateRequest(
+                "nome-alterado", Papel.ADMIN, false, "11144477735", "2133334444")))
+                .isInstanceOf(ConflitoException.class).hasMessage("O CPF não pode ser alterado após o cadastro");
+        assertThat(alvo.getCpf()).isEqualTo("52998224725");
+        assertThat(alvo.getUsername()).isEqualTo("ana");
+        assertThat(alvo.getTelefone()).isEqualTo("17999998888");
+        assertThat(alvo.getPapel()).isEqualTo(Papel.USER);
+        assertThat(alvo.getAtivo()).isTrue();
+        assertThat(alvo.getVersaoSessao()).isZero();
+        verify(usuarioRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void legadoPodeCompletarCpfUmaVezSemPermitirTrocaPosterior() {
+        Usuario alvo = criarUsuario(1L, "ana");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(alvo));
+        when(usuarioRepository.saveAndFlush(alvo)).thenReturn(alvo);
+        var request = new UsuarioUpdateRequest("ana", Papel.USER, true, "529.982.247-25", "17999998888");
+        assertThat(usuarioService.update(1L, request).cpf()).isEqualTo("52998224725");
+        assertThat(usuarioService.update(1L, request).cpf()).isEqualTo("52998224725");
+        assertThatThrownBy(() -> usuarioService.update(1L, new UsuarioUpdateRequest(
+                "ana", Papel.USER, true, "11144477735", "17999998888")))
+                .isInstanceOf(ConflitoException.class).hasMessage("O CPF não pode ser alterado após o cadastro");
+        assertThat(alvo.getCpf()).isEqualTo("52998224725");
+    }
+
+
+    @Test
     void telefoneDuplicadoImpedeCriacaoEEdicaoAntesDePersistir() {
         Usuario outro = criarUsuario(2L, "outro");
         outro.setAtivo(false);

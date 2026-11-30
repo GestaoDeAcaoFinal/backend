@@ -31,6 +31,45 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UsuarioResourceIntegrationTest {
 
     @Test
+    void apiRejeitaTrocaDeCpfSemAlterarOsDemaisDados() throws Exception {
+        Usuario alvo = criarUsuarioDeTeste();
+        alvo.setCpf("52998224725");
+        alvo.setTelefone("17999998888");
+        usuarioRepository.saveAndFlush(alvo);
+        String nome = alvo.getUsername();
+        mockMvc.perform(put("/api/usuarios/{id}", alvo.getId()).with(user("admin").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                {"username":"alterado","papel":"ADMIN","ativo":false,"cpf":"11144477735","telefone":"2133334444"}
+                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("O CPF não pode ser alterado após o cadastro"));
+        Usuario salvo = usuarioRepository.findById(alvo.getId()).orElseThrow();
+        assertThat(salvo.getCpf()).isEqualTo("52998224725");
+        assertThat(salvo.getUsername()).isEqualTo(nome);
+        assertThat(salvo.getTelefone()).isEqualTo("17999998888");
+        assertThat(salvo.getPapel()).isEqualTo(Papel.USER);
+        assertThat(salvo.getAtivo()).isTrue();
+    }
+
+    @Test
+    void apiPermiteCompletarCpfLegadoMasNaoTrocarAposPrimeiraGravacao() throws Exception {
+        Usuario alvo = criarUsuarioDeTeste();
+        String body = """
+                {"username":"%s","papel":"USER","ativo":true,"cpf":"529.982.247-25","telefone":"17999998888"}
+                """.formatted(alvo.getUsername());
+        for (int i=0; i<2; i++) {
+            mockMvc.perform(put("/api/usuarios/{id}", alvo.getId()).with(user("admin").roles("ADMIN"))
+                    .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.cpf").value("52998224725"));
+        }
+        mockMvc.perform(put("/api/usuarios/{id}", alvo.getId()).with(user("admin").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content(body.replace("529.982.247-25", "11144477735")))
+                .andExpect(status().isConflict());
+        assertThat(usuarioRepository.findById(alvo.getId()).orElseThrow().getCpf()).isEqualTo("52998224725");
+    }
+
+
+    @Test
     void telefoneUnicoRejeitaCriacaoEEdicaoMesmoComMascaraEContaInativa() throws Exception {
         Usuario existente = criarUsuarioDeTeste();
         existente.setTelefone("17999998888");

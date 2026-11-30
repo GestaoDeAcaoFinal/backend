@@ -49,3 +49,9 @@ O cadastro e a edição rejeitam telefone já vinculado a outra conta, inclusive
 A migração 008 adiciona `uk_usuario_telefone` sem modificar a migração 007 já aplicada. Valores nulos de contas legadas continuam permitidos até completar a edição. Se houver duplicidades anteriores, a migração interrompe sem apagar ou escolher dados automaticamente. A restrição do banco cobre também gravações concorrentes que passem pela consulta de disponibilidade; o serviço converte conflito de integridade em HTTP 409 com mensagem segura. A aplicação não comprova existência nem posse do telefone e não envia SMS.
 
 Validação local: `clean verify` aprovou 389 testes e o limite de cobertura 85/85. Novas regressões cobrem criação/edição com máscara, conta inativa, manutenção do próprio número, troca por número disponível, proteção do banco, migração de contas legadas e interrupção segura quando já há números repetidos.
+
+## CPF imutável após definição — 30/11/2026
+
+O CPF é obrigatório na criação e permanece visível, somente para leitura, na edição. Nem ADMIN pode trocar um CPF já definido usando a API: o serviço rejeita a tentativa com HTTP409 e a mensagem “O CPF não pode ser alterado após o cadastro”, antes de modificar CPF, username, telefone, papel, status ou versão de sessão. O mesmo CPF com outra máscara é aceito, pois a comparação usa o valor normalizado.
+
+Contas legadas com CPF nulo podem completá-lo uma única vez; após salvar, passam à mesma regra de imutabilidade. CPF e telefone únicos continuam protegidos. O DTO de edição permanece obrigatório e envia o CPF atual; o campo usa readonly em vez de disabled, preservando o envio e permitindo selecionar/copiar o valor. Nenhuma migração de banco ou API externa nova é necessária.

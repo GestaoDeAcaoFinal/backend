@@ -63,6 +63,9 @@ public class UsuarioService {
 
         validarUsernameDisponivel(request.username(), id);
         String cpf = DadosUsuarioNormalizer.cpf(request.cpf());
+        if (usuario.getCpf() != null && !usuario.getCpf().equals(cpf)) {
+            throw new ConflitoException("O CPF não pode ser alterado após o cadastro");
+        }
         String telefone = DadosUsuarioNormalizer.telefone(request.telefone());
         validarCpfDisponivel(cpf, id);
         validarTelefoneDisponivel(telefone, id);
