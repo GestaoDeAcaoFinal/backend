@@ -1,5 +1,7 @@
 # Segurança e Controle de Acesso — RBAC
 
+> Documento histórico da Aula 14, com atualizações de situação para a entrega. A coleção Postman foi removida; as verificações atuais são reproduzidas pelos testes automatizados do backend, E2E e smoke Docker. Os resultados datados abaixo registram execuções anteriores e não substituem a validação da versão final.
+
 ## 1. Introdução
 
 O projeto **GestaoDeAcao** utiliza Spring Security para implementar autenticação e autorização, adotando tokens JWT (JSON Web Token) e controle de acesso baseado em papéis (Role-Based Access Control — RBAC).
@@ -207,13 +209,13 @@ Dessa forma:
 - A carteira será calculada individualmente.
 - O backend deverá validar a propriedade dos registros, independentemente dos parâmetros enviados pelo cliente.
 
-**Situação atual:** essa regra está documentada como evolução do projeto. O controle de acesso por papéis foi implementado, mas o isolamento das carteiras por proprietário ainda não foi concluído.
+**Situação atual:** o isolamento por proprietário está implementado. Operações, histórico e carteira são restritos ao usuário autenticado, inclusive para ADMIN. O catálogo de ações e corretoras permanece compartilhado.
 
 ## 8. Testes de Autenticação e Autorização
 
-A segurança foi validada por testes manuais no Postman e testes automatizados com JUnit, Spring Security Test e MockMvc.
+A segurança é validada por testes automatizados com JUnit, Spring Security Test e MockMvc, além dos fluxos E2E e smoke Docker. A tabela abaixo preserva os cenários manuais documentados na Aula 14; não há coleção Postman mantida nesta entrega.
 
-### 8.1 Testes Manuais — Postman
+### 8.1 Cenários manuais documentados na Aula 14
 
 | Cenário | HTTP obtido |
 |---|---|
@@ -272,13 +274,13 @@ O resultado confirma que os testes automatizados existentes e os novos testes ad
 
 Na implementação atual, administradores podem alterar seu próprio cadastro e o de outros administradores.
 
-Uma melhoria futura deverá impedir a desativação ou o rebaixamento do último administrador ativo, evitando a perda do acesso administrativo à aplicação.
+A implementação atual impede a desativação ou o rebaixamento do último administrador ativo, evitando a perda do acesso administrativo à aplicação. Essa proteção possui testes automatizados.
 
 ### 9.2 Revogação de JWT
 
-A desativação de uma conta impede novos logins, mas tokens JWT emitidos anteriormente podem continuar válidos até sua expiração.
+A desativação da conta impede novos logins e invalida o acesso com tokens anteriores. A API confere o usuário ativo, a identidade, o papel e a versão da sessão a cada autenticação JWT.
 
-Uma futura implementação poderá utilizar consulta do estado atual do usuário, revogação de tokens ou períodos menores de validade.
+Alterações de senha, papel e situação invalidam as sessões anteriores. Reativar a conta não torna um token antigo válido novamente.
 
 ### 9.3 Auditoria
 
@@ -312,6 +314,6 @@ A utilização de Spring Security, JWT, BCrypt e `@PreAuthorize` oferece uma est
 
 Os testes manuais e automatizados demonstraram o funcionamento das permissões, incluindo respostas HTTP `200`, `401` e `403`.
 
-Como evolução, destacam-se o isolamento das carteiras por usuário, a proteção do último administrador ativo, a revogação de tokens e a auditoria das operações administrativas.
+O isolamento das carteiras por usuário, a proteção do último administrador ativo e a invalidação das sessões já foram implementados. A auditoria detalhada das operações administrativas permanece uma evolução futura.
 
 Essas melhorias são importantes para ampliar a segurança da aplicação em um cenário de utilização real.
