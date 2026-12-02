@@ -292,3 +292,14 @@ segurança está disponível em [Segurança RBAC](docs/seguranca-rbac.md).
 A regra de [cadastro de perfil](docs/cadastro-perfil.md) exige CPF e telefone únicos, tanto ao criar quanto ao editar contas. A migração 008 protege a unicidade do telefone também no banco.
 
 Datas de negócio seguem Brasília. Consulte [horários e requisitos de corretoras](docs/horarios-e-corretoras.md), incluindo os limites dos registros antigos sem fuso.
+
+## Testes e cobertura JaCoCo
+
+Na pasta que contém o `pom.xml`, usando PowerShell e JDK 17:
+
+```powershell
+.\mvnw.cmd clean verify
+Start-Process .\target\site\jacoco\index.html
+```
+
+Os testes de integração ativam seu próprio perfil `test` com H2 em memória. Não force `-Dspring.profiles.active=test` globalmente: a suíte também verifica configurações de H2, desenvolvimento e MySQL, e essa opção sobrescreve os cenários de configuração. A fase `verify` executa os testes, gera o relatório JaCoCo e exige cobertura global mínima de 85% de linhas e 85% de branches. Confirme `BUILD SUCCESS`, além do resumo de testes. A primeira coluna `Cov.` do HTML mede instruções; a segunda mede branches. As colunas `Missed`/`Lines` permitem calcular as linhas cobertas. Os relatórios em `target/` são gerados localmente e não devem ser versionados.
